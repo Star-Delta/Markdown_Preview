@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/monokai.min.css" media="screen and (prefers-color-scheme: dark)">
   <style>
     /* コードの枠・背景・スクロールはMarkdown-CSSのpreに任せる。 */
+
     #preview pre code.hljs {
       display: block;
       padding: 0;
@@ -28,7 +29,7 @@
       background: transparent;
     }
 
-    /* 操作欄と情報モーダルのレイアウト */
+    /* 操作欄とモーダルのレイアウト */
     body {
       font-family: sans-serif;
       margin: 0;
@@ -56,23 +57,29 @@
         border-bottom-color: #30363d;
       }
     }
-    #open-folder, #file-select, #info-button {
+    #open-folder, #file-select, #config-button, #info-button {
       font-size: 1.2em;
       margin: 0.2em;
       padding: 0.2em;
       cursor: pointer;
     }
-    #info-button {
+    #config-button {
       margin-left: auto;
     }
-    #info-close {
+    #config-close, #info-close {
       position: absolute;
       top: 5px;
       right: 10px;
       font-size: 1.5em;
       cursor: pointer;
     }
-    .info-modal {
+    #config-close {
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    .config-modal, .info-modal {
       display: none;
       position: fixed;
       z-index: 1000;
@@ -80,7 +87,7 @@
       width: 100%; height: 100%;
       background-color: rgba(0,0,0,0.4);
     }
-    .info-content {
+    .config-content, .info-content {
       background: white;
       margin: 10% auto;
       padding: 1em 2em;
@@ -92,7 +99,7 @@
       position: relative;
     }
     @media (prefers-color-scheme: dark) {
-      .info-content {
+      .config-content, .info-content {
         color-scheme: dark;
         color: #f0f6fc;
         background: #161b22;
@@ -128,11 +135,20 @@
     <button id="open-folder">📁 フォルダ選択</button>
     /
     <select id="file-select"></select>
+    <button id="config-button" type="button" title="設定" aria-label="設定">⚙️</button>
     <button id="info-button" title="このツールについて">ℹ️</button>
   </div>
 
   <div id="preview" class="markdown-body">
     <p><em>ここにMarkdownのプレビューが表示されます</em></p>
+  </div>
+
+  <!-- 設定項目を表示するモーダル。通常はCSSで非表示にしている -->
+  <div id="config-modal" class="config-modal Hidden_when_printing">
+    <div class="config-content" role="dialog" aria-label="設定">
+      <button id="config-close" type="button" aria-label="閉じる">&times;</button>
+      <p>今後実装予定</p>
+    </div>
   </div>
 
   <!-- ツール情報を表示するモーダル。通常はCSSで非表示にしている -->
@@ -169,6 +185,9 @@
       const controls = {
         openFolderButton: pageDocument.getElementById('open-folder'),
         fileSelect: pageDocument.getElementById('file-select'),
+        configButton: pageDocument.getElementById('config-button'),
+        configCloseButton: pageDocument.getElementById('config-close'),
+        configModal: pageDocument.getElementById('config-modal'),
         infoButton: pageDocument.getElementById('info-button'),
         infoCloseButton: pageDocument.getElementById('info-close'),
         infoModal: pageDocument.getElementById('info-modal')
@@ -222,13 +241,20 @@
           state, renderPreview, browserWindow));
       controls.fileSelect.addEventListener('change', () =>
         handleMarkdownSelection(controls.fileSelect, state, renderPreview));
+      controls.configButton.addEventListener('click', () =>
+        setModalVisible(controls.configModal, true));
+      controls.configCloseButton.addEventListener('click', () =>
+        setModalVisible(controls.configModal, false));
       controls.infoButton.addEventListener('click', () =>
-        setInfoModalVisible(controls.infoModal, true));
+        setModalVisible(controls.infoModal, true));
       controls.infoCloseButton.addEventListener('click', () =>
-        setInfoModalVisible(controls.infoModal, false));
+        setModalVisible(controls.infoModal, false));
       browserWindow.addEventListener('click', event => {
+        if (event.target === controls.configModal) {
+          setModalVisible(controls.configModal, false);
+        }
         if (event.target === controls.infoModal) {
-          setInfoModalVisible(controls.infoModal, false);
+          setModalVisible(controls.infoModal, false);
         }
       });
     }
@@ -537,9 +563,9 @@
       });
     }
 
-    /** 情報モーダルの表示状態を変更する。 */
-    function setInfoModalVisible(infoModal, visible) {
-      infoModal.style.display = visible ? 'block' : 'none';
+    /** モーダルの表示状態を変更する。 */
+    function setModalVisible(modal, visible) {
+      modal.style.display = visible ? 'block' : 'none';
     }
 
     // ── URL・パスの補助 ──
