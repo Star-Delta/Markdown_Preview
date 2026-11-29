@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8" />
   <title>Markdown_Preview</title>
@@ -12,21 +13,29 @@
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/powershell.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/dos.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/contrib/auto-render.min.js"></script>
 
   <!-- Markdown用CSSの読み込み -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Star-Delta/Markdown-CSS@0.6/Markdown.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Star-Delta/Markdown-CSS@0.6/Markdown_Print.css" media="print">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Star-Delta/Markdown-CSS@0.6/Markdown_Print.css"
+    media="print">
+  <!-- Markdown内の数式を描画するKaTeXと自動レンダリング拡張 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css">
+
   <style>
     /* 操作欄とモーダルのレイアウト */
     body {
       font-family: sans-serif;
       margin: 0;
     }
+
     @media screen and (prefers-color-scheme: dark) {
       body {
         background-color: var(--color-background, #1a202f);
       }
     }
+
     #file-controls {
       display: flex;
       align-items: center;
@@ -37,6 +46,7 @@
       background: Canvas;
       border-bottom: 1px solid rgba(128, 128, 128, 0.35);
     }
+
     @media (prefers-color-scheme: dark) {
       #file-controls {
         color-scheme: dark;
@@ -45,37 +55,51 @@
         border-bottom-color: #30363d;
       }
     }
-    #open-folder, #file-select, #config-button, #info-button {
+
+    #open-folder,
+    #file-select,
+    #config-button,
+    #info-button {
       font-size: 1.2em;
       margin: 0.2em;
       padding: 0.2em;
       cursor: pointer;
     }
+
     #config-button {
       margin-left: auto;
     }
-    #config-close, #info-close {
+
+    #config-close,
+    #info-close {
       position: absolute;
       top: 5px;
       right: 10px;
       font-size: 1.5em;
       cursor: pointer;
     }
+
     #config-close {
       border: none;
       background: transparent;
       padding: 0;
       color: inherit;
     }
-    .config-modal, .info-modal {
+
+    .config-modal,
+    .info-modal {
       display: none;
       position: fixed;
       z-index: 1000;
-      left: 0; top: 0;
-      width: 100%; height: 100%;
-      background-color: rgba(0,0,0,0.4);
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
     }
-    .config-content, .info-content {
+
+    .config-content,
+    .info-content {
       background: white;
       margin: 10% auto;
       padding: 1em 2em;
@@ -83,20 +107,25 @@
       width: fit-content;
       max-width: 90%;
       font-size: 0.95em;
-      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
       position: relative;
     }
+
     @media (prefers-color-scheme: dark) {
-      .config-content, .info-content {
+
+      .config-content,
+      .info-content {
         color-scheme: dark;
         color: #f0f6fc;
         background: #161b22;
         border: 1px solid #30363d;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
       }
+
       .info-content a {
         color: #58a6ff;
       }
+
       #info-close {
         color: #f0f6fc;
       }
@@ -104,6 +133,7 @@
 
     /* 印刷時は操作ボタンやモーダルを出力しない */
     @media print {
+
       #file-controls,
       .Hidden_when_printing {
         display: none;
@@ -111,12 +141,8 @@
     }
   </style>
 
-  <!-- Markdown内の数式を描画するKaTeXと自動レンダリング拡張 -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/contrib/auto-render.min.js"></script>
-
 </head>
+
 <body class="markdown-colorpallet">
   <!-- ファイル操作欄（Hidden_when_printingは印刷対象外にするためのクラス） -->
   <div id="file-controls" class="Hidden_when_printing">
@@ -144,8 +170,12 @@
     <div class="info-content">
       <span id="info-close">&times;</span>
       <p>
-        <a href="https://github.com/Star-Delta/Markdown_Preview" target="_blank" rel="noopener noreferrer">Markdown_Preview(v1.2.2)</a>(開発者: <a href="https://github.com/Star-Delta" target="_blank" rel="noopener noreferrer">Star-Delta</a>)<br>
-        <a href="https://github.com/Star-Delta/Markdown_Preview/blob/Pages/README.md" target="_blank" rel="noopener noreferrer">使い方</a>/<a href="https://github.com/Star-Delta/Markdown_Preview/blob/Pages/LICENSE" target="_blank" rel="noopener noreferrer">ライセンス</a><br>
+        <a href="https://github.com/Star-Delta/Markdown_Preview" target="_blank"
+          rel="noopener noreferrer">Markdown_Preview(v1.2.2)</a>(開発者: <a href="https://github.com/Star-Delta"
+          target="_blank" rel="noopener noreferrer">Star-Delta</a>)<br>
+        <a href="https://github.com/Star-Delta/Markdown_Preview/blob/Pages/README.md" target="_blank"
+          rel="noopener noreferrer">使い方</a>/<a href="https://github.com/Star-Delta/Markdown_Preview/blob/Pages/LICENSE"
+          target="_blank" rel="noopener noreferrer">ライセンス</a><br>
       </p>
     </div>
   </div>
@@ -322,7 +352,7 @@
      * サニタイズ → アプリ生成のBlob URLを設定 → 画面へ挿入、の順序を維持する。
      */
     async function renderMarkdown(markdownText, previewElement, markdownPath,
-        filesByRelativePath, resourceObjectUrls, libraries, sanitizeConfig) {
+      filesByRelativePath, resourceObjectUrls, libraries, sanitizeConfig) {
       revokeResourceObjectUrls(resourceObjectUrls);
       const { html, mermaidSources } = libraries.convertMarkdown(markdownText);
       const fragment = createSanitizedFragment(html, libraries.sanitizer,
@@ -432,7 +462,7 @@
           }
         }
         if (media.localName === 'video' && media.hasAttribute('poster') &&
-            !resolveResourceAttribute(media, 'poster', markdownPath, filesByRelativePath, resourceObjectUrls)) {
+          !resolveResourceAttribute(media, 'poster', markdownPath, filesByRelativePath, resourceObjectUrls)) {
           missing.add('ポスター画像');
         }
         if (missing.size > 0) {
@@ -489,10 +519,10 @@
       // 生成したプレビュー領域だけを対象にKaTeXで数式を描画する。
       mathRenderer(previewElement, {
         delimiters: [
-          {left: "$$", right: "$$", display: true},
-          {left: "$", right: "$", display: false},
-          {left: "\\(", right: "\\)", display: false},
-          {left: "\\[", right: "\\]", display: true}
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
         ],
         trust: false,
         throwOnError: false
@@ -651,4 +681,5 @@
     document.addEventListener('DOMContentLoaded', main.bind(null, document, window));
   </script>
 </body>
+
 </html>
